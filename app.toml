@@ -1,0 +1,22 @@
+[app]
+name = "NFDemo"
+package = "com.example.app"
+main = "src/main.cpp"
+
+[build]
+platform = "windows"
+configuration = "Release"
+output = ".night"
+
+[framework]
+path = "D:/NightFramework"
+
+[assets]
+directory = "assets"
+pak = "assets.pak"
+
+[toolchains]
+cpct_python = ""
+haxe = "haxe"
+haxe_class_path = "src"
+haxe_main = "Main"
