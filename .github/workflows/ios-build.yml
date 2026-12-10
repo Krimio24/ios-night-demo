@@ -27,18 +27,19 @@ jobs:
       IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
     steps:
       - name: Checkout demo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: NFDemo
 
       - name: Checkout NightFramework
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: Krimio24/NightFramework
           path: NightFramework
+          token: ${{ secrets.NIGHTFRAMEWORK_READ_TOKEN || github.token }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 

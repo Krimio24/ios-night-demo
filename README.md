@@ -23,6 +23,9 @@ Para obtener un `.ipa` instalable, configura estos GitHub Actions secrets:
 
 - Cambia `app.package` en `ios/app.toml` por un Bundle ID único y crea un App ID
   y provisioning profile para ese mismo identificador.
+- Si NightFramework es privado o el workflow no puede clonarlo, crea el secret
+  `NIGHTFRAMEWORK_READ_TOKEN` con un fine-grained token de solo lectura
+  (`Contents: read`) para `Krimio24/NightFramework`.
 - `IOS_CERTIFICATE_P12_BASE64`: certificado Apple Development en formato P12,
   codificado en Base64.
 - `IOS_CERTIFICATE_PASSWORD`: contraseña del P12.
