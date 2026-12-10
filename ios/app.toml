@@ -1,6 +1,6 @@
 [app]
 name = "NFDemo iOS"
-package = "com.example.app"
+package = "com.krimio24.nfdemo"
 main = "src/MainGame.swift"
 
 [build]
