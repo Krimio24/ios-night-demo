@@ -39,7 +39,26 @@ def main():
         "the common run-loop mode",
     )
     host.write_text(contents, encoding="utf-8")
-    print("Applied Swift SDK compatibility fixes to the temporary framework checkout.")
+
+    audio_host = args.framework / "src" / "audio" / "night_audio_apple.m"
+    if not audio_host.is_file():
+        raise SystemExit(f"iOS audio host was not found: {audio_host}")
+
+    contents = audio_host.read_text(encoding="utf-8")
+    contents = replace_once(
+        contents,
+        "                      value:fminf(0.9f, fmaxf(0.2f, level))];\n",
+        "                      value:fminf(1.0f, fmaxf(0.55f, level * 1.8f))];\n",
+        "the Music Haptics intensity mapping",
+    )
+    contents = replace_once(
+        contents,
+        "        initWithParameterID:CHHapticEventParameterIDHapticSharpness value:0.35f];\n",
+        "        initWithParameterID:CHHapticEventParameterIDHapticSharpness value:0.60f];\n",
+        "the Music Haptics sharpness",
+    )
+    audio_host.write_text(contents, encoding="utf-8")
+    print("Applied Swift compatibility and stronger Music Haptics to the temporary framework checkout.")
 
 
 if __name__ == "__main__":

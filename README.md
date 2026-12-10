@@ -21,8 +21,9 @@ Publica el directorio `.app` completo, sin firmar, para inspección. El `.app`
 no se instala directamente en el iPhone. También publica un `.ipa` con el
 bundle dentro de `Payload/`; sin secrets de firma, el paquete queda sin firmar
 para herramientas/dispositivos que acepten ese formato.
-Antes de compilar, aplica dos ajustes de compatibilidad de Swift SDK al
-checkout temporal del host iOS; no modifica ni publica NightFramework.
+Antes de compilar, la Action aplica ajustes de compatibilidad de Swift SDK y
+aumenta la intensidad de Music Haptics en el checkout temporal de iOS; no
+modifica ni publica NightFramework. Mantiene el ritmo de los pulsos originales.
 
 Para que la Action firme el `.ipa` para instalación normal en un iPhone,
 configura estos GitHub Actions secrets:
