@@ -92,7 +92,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NFDemo-iOS-app-${{ github.sha }}
-          path: "NFDemo/ios/.night/ios/Release/NFDemo iOS.app"
+          path: NFDemo/ios/.night/ios/Release
           if-no-files-found: error
           retention-days: 7
 

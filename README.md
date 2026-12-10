@@ -17,7 +17,9 @@ iOS LiquidGlass y Android Material You/Expressive.
 
 El workflow **iOS build** compila la app en macOS con Xcode al actualizar el
 proyecto iOS y también puede ejecutarse manualmente desde GitHub Actions.
-Publica el `.app` sin firmar para inspección.
+Publica el directorio `.app` completo, sin firmar, para inspección. El `.app`
+no se instala directamente en el iPhone; para obtener un `.ipa` instalable,
+configura los secrets de firma descritos abajo.
 Antes de compilar, aplica dos ajustes de compatibilidad de Swift SDK al
 checkout temporal del host iOS; no modifica ni publica NightFramework.
 
