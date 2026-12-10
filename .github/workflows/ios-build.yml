@@ -88,16 +88,28 @@ jobs:
             --bundle-id "$(python3 -c 'import tomllib; print(tomllib.load(open("NFDemo/ios/app.toml", "rb"))["app"]["package"])')" \
             --output "NFDemo/ios/.night/ios/Release/NFDemo-iOS.ipa"
 
+      - name: Package unsigned IPA
+        if: steps.signing.outputs.enabled != 'true'
+        run: |
+          python3 NFDemo/ios/scripts/package-unsigned-ipa.py \
+            --app "NFDemo/ios/.night/ios/Release/NFDemo iOS.app" \
+            --output "NFDemo/ios/.night/ios/Release/NFDemo-iOS.ipa"
+
+      - name: Stage iOS app bundle
+        run: |
+          mkdir -p NFDemo/artifacts/app
+          ditto "NFDemo/ios/.night/ios/Release/NFDemo iOS.app" \
+            "NFDemo/artifacts/app/NFDemo iOS.app"
+
       - name: Upload iOS app bundle
         uses: actions/upload-artifact@v4
         with:
           name: NFDemo-iOS-app-${{ github.sha }}
-          path: NFDemo/ios/.night/ios/Release
+          path: NFDemo/artifacts/app
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload installable iPhone package
-        if: steps.signing.outputs.enabled == 'true'
+      - name: Upload IPA package
         uses: actions/upload-artifact@v4
         with:
           name: NFDemo-iOS-ipa-${{ github.sha }}

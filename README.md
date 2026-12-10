@@ -18,12 +18,14 @@ iOS LiquidGlass y Android Material You/Expressive.
 El workflow **iOS build** compila la app en macOS con Xcode al actualizar el
 proyecto iOS y también puede ejecutarse manualmente desde GitHub Actions.
 Publica el directorio `.app` completo, sin firmar, para inspección. El `.app`
-no se instala directamente en el iPhone; para obtener un `.ipa` instalable,
-configura los secrets de firma descritos abajo.
+no se instala directamente en el iPhone. También publica un `.ipa` con el
+bundle dentro de `Payload/`; sin secrets de firma, el paquete queda sin firmar
+para herramientas/dispositivos que acepten ese formato.
 Antes de compilar, aplica dos ajustes de compatibilidad de Swift SDK al
 checkout temporal del host iOS; no modifica ni publica NightFramework.
 
-Para obtener un `.ipa` instalable, configura estos GitHub Actions secrets:
+Para que la Action firme el `.ipa` para instalación normal en un iPhone,
+configura estos GitHub Actions secrets:
 
 - Registra el Bundle ID `com.krimio24.nfdemo` como App ID y crea un provisioning
   profile para ese mismo identificador. Si eliges otro Bundle ID, actualiza
