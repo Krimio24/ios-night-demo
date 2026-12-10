@@ -9,7 +9,7 @@ configuration = "Release"
 output = ".night"
 
 [framework]
-path = "D:/NightFramework"
+path = "../../NightFramework"
 
 [assets]
 directory = "assets"

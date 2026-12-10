@@ -12,3 +12,26 @@ iOS LiquidGlass y Android Material You/Expressive.
 - `ios/`: proyecto Swift para iOS.
 - `android/`: proyecto Java para Android.
 - `assets/re.laced.up.ogg`: canción de ejemplo.
+
+## Compilar e instalar en iPhone
+
+El workflow **iOS build** compila la app en macOS con Xcode al actualizar el
+proyecto iOS y también puede ejecutarse manualmente desde GitHub Actions.
+Publica el `.app` sin firmar para inspección.
+
+Para obtener un `.ipa` instalable, configura estos GitHub Actions secrets:
+
+- Cambia `app.package` en `ios/app.toml` por un Bundle ID único y crea un App ID
+  y provisioning profile para ese mismo identificador.
+- `IOS_CERTIFICATE_P12_BASE64`: certificado Apple Development en formato P12,
+  codificado en Base64.
+- `IOS_CERTIFICATE_PASSWORD`: contraseña del P12.
+- `IOS_PROVISIONING_PROFILE_BASE64`: perfil de desarrollo/ad hoc codificado en
+  Base64. Para instalarlo en un iPhone concreto, el perfil debe incluir su UDID.
+- `IOS_TEAM_ID`: identificador del equipo Apple Developer.
+
+Con esos secrets, el workflow firma y publica `NFDemo-iOS.ipa`. Descárgalo de
+los artefactos de la ejecución e instálalo en el dispositivo usando Xcode o
+Apple Configurator. GitHub-hosted runners no pueden instalar directamente en un
+iPhone conectado a tu PC. Sin secrets, la compilación produce solo un `.app`
+sin firmar, que no se puede instalar en un iPhone.

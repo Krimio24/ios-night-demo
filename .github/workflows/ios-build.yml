@@ -1,0 +1,102 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "assets/**"
+      - ".github/workflows/ios-build.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "assets/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    env:
+      IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+    steps:
+      - name: Checkout demo
+        uses: actions/checkout@v4
+        with:
+          path: NFDemo
+
+      - name: Checkout NightFramework
+        uses: actions/checkout@v4
+        with:
+          repository: Krimio24/NightFramework
+          path: NightFramework
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Show Apple toolchain
+        run: xcodebuild -version
+
+      - name: Build iOS app
+        run: python NightFramework/tools/night.py build NFDemo/ios
+
+      - name: Detect device signing configuration
+        id: signing
+        shell: bash
+        run: |
+          if [[ -n "$IOS_CERTIFICATE_P12_BASE64" &&
+                -n "$IOS_CERTIFICATE_PASSWORD" &&
+                -n "$IOS_PROVISIONING_PROFILE_BASE64" &&
+                -n "$IOS_TEAM_ID" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Import Apple signing certificate
+        id: import_certs
+        if: steps.signing.outputs.enabled == 'true'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          p12-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+
+      - name: Sign and package for iPhone
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          SIGNING_IDENTITY: ${{ steps.import_certs.outputs['signing-identity'] }}
+        run: |
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" \
+            | base64 -D > "$RUNNER_TEMP/profile.mobileprovision"
+          python3 NFDemo/ios/scripts/package-device-build.py \
+            --app "NFDemo/ios/.night/ios/Release/NFDemo iOS.app" \
+            --profile "$RUNNER_TEMP/profile.mobileprovision" \
+            --identity "$SIGNING_IDENTITY" \
+            --team-id "$IOS_TEAM_ID" \
+            --bundle-id "$(python3 -c 'import tomllib; print(tomllib.load(open("NFDemo/ios/app.toml", "rb"))["app"]["package"])')" \
+            --output "NFDemo/ios/.night/ios/Release/NFDemo-iOS.ipa"
+
+      - name: Upload iOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFDemo-iOS-app-${{ github.sha }}
+          path: "NFDemo/ios/.night/ios/Release/NFDemo iOS.app"
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload installable iPhone package
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFDemo-iOS-ipa-${{ github.sha }}
+          path: NFDemo/ios/.night/ios/Release/NFDemo-iOS.ipa
+          if-no-files-found: error
+          retention-days: 7
