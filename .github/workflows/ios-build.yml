@@ -46,6 +46,9 @@ jobs:
       - name: Show Apple toolchain
         run: xcodebuild -version
 
+      - name: Apply Swift SDK compatibility to the framework checkout
+        run: python3 NFDemo/ios/scripts/patch_framework_ios_host.py --framework NightFramework
+
       - name: Build iOS app
         run: python NightFramework/tools/night.py build NFDemo/ios
 
