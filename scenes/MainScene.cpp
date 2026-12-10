@@ -1,17 +1,14 @@
 #include <night/night.hpp>
 
 static bool musicPlaying = true;
-static bool ahapStatus = false;
-static float statusTimer = 0.0f;
-static const char* statusText = "Tap AHAP to play the Apple haptic pattern";
+static const char* statusText = "Haptics are generated from the song";
 
 void scene_init(void*) {
     night::SystemUI::setTheme(NIGHT_THEME_MATERIAL_EXPRESSIVE);
     night::SystemUI::snackBar("Music Haptics", "NFDemo is ready", 3.0f);
 }
 
-void scene_update(float dt, void*) {
-    if (statusTimer > 0.0f) statusTimer -= dt;
+void scene_update(float, void*) {
 }
 
 void scene_render(void*) {
@@ -36,20 +33,8 @@ void scene_render(void*) {
         musicPlaying = !musicPlaying;
     }
 
-    NightRect ahapButton = {212.0f, 144.0f, 150.0f, 48.0f};
-    if (night::UILayer::button(ahapButton, "Play AHAP",
-                               night_rgba(128, 95, 205, 255),
-                               night_rgba(255, 255, 255, 255))) {
-        ahapStatus = night::Audio::playHaptics("music_demo.ahap");
-        statusText = ahapStatus
-            ? "Apple AHAP pattern is playing"
-            : "AHAP requires iOS/Core Haptics";
-        statusTimer = 3.0f;
-    }
-
-    if (statusTimer > 0.0f) {
-        night::UILayer::label(48.0f, 212.0f, statusText, 1.0f,
-                              ahapStatus ? night_rgba(150, 255, 190, 255)
-                                         : night_rgba(255, 205, 130, 255));
-    }
+    night::UILayer::label(212.0f, 160.0f, "Haptics: ON", 1.0f,
+                          night_rgba(150, 255, 190, 255));
+    night::UILayer::label(48.0f, 212.0f, statusText, 1.0f,
+                          night_rgba(150, 255, 190, 255));
 }
